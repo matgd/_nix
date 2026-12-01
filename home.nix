@@ -171,6 +171,13 @@ in
     settings = {
       add_newline = false;
       format = "$directory$git_branch$git_status$status$character";
+      right_format = "$time";
+
+      time = {
+        disabled = false;
+        format = "[$time]($style)";
+        style = "bright-black";
+      };
 
       character = {
         success_symbol = "[➜](bold green)";
