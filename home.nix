@@ -7,36 +7,45 @@ let
     fish
     starship
     zellij
-    lazygit
-    delta
-    vim
-    neovim
-    helix
-    opencode
+
+    # --- Version managers ---
     fnm
+    uv
 
     # --- Utilities & Modern CLI replacements ---
     bat
+    delta
     eza
     fd
     fzf
     git
     htop
+    lazygit
+    opencode
     ripgrep
     tldr
     zoxide
 
     # --- Editors ---
+    vim
+    neovim
+    helix
     vscodium
+    obsidian
+
+    # --- Terminal ---
+    kitty
+
+    # --- Launcher ---
+    rofi
+
+    # --- Music ---
+    spotify
   ];
 
   # Packages exclusively for the personal profile (@all) – e.g. gaming, GUI apps
   personalPackages = with pkgs; [
     mangohud
-    rofi
-    kitty
-    obsidian
-    spotify
   ];
 
   # Select packages based on the active profile
@@ -65,32 +74,6 @@ in
   # Packages installed globally for the user profile
   home.packages = selectedPackages;
 
-  # MangoHud config (generated and managed only in the "all" profile)
-  xdg.configFile = pkgs.lib.optionalAttrs (profile == "all") {
-    "MangoHud/MangoHud.conf".text = ''
-      # --- Style ---
-      horizontal
-      hud_no_margin
-      # background_alpha=0.4
-      # font_size=18
-
-      # --- Stats ---
-      # cpu_stats
-      # gpu_stats
-      # fps
-      # frame_timing=0
-
-      # --- FPS Limits & Presets ---
-      fps_limit=360,240,165,144,120,60,40,30
-
-      # Keybind to cycle through the fps limits
-      toggle_fps_limit=Control_L+F1
-
-      # Stable frame pacing method (recommended 'early' for smoothness or 'late' for low latency)
-      # fps_limit_method=early
-    '';
-  };
-
   # Enable and configure Zoxide (Smart cd)
   programs.zoxide = {
     enable = true;
@@ -101,15 +84,17 @@ in
   programs.fish = {
     enable = true;
 
-    # Fish Shell Aliases
     shellAliases = {
       cat = "bat --style=plain";
+      v = "nvim";
+      nvm = "echo 'use fnm instead'";
+    };
+
+    shellAbbrs = {
       gc = "git commit";
       gf = "git fetch";
       gs = "git status";
       lg = "lazygit";
-      v = "nvim";
-      nvm = "echo 'use fnm instead'";
     };
 
     interactiveShellInit = ''
