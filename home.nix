@@ -1,8 +1,19 @@
-{ config, pkgs, username, homeDirectory, profile ? "all", ... }:
+{ pkgs, username, homeDirectory, ... }:
 
-let
-  # Packages common for both profiles (work and personal)
-  commonPackages = with pkgs; [
+{
+  home.username = username;
+  home.homeDirectory = homeDirectory;
+
+  # Do not change this value unless you understand the Home Manager release notes.
+  home.stateVersion = "24.05";
+
+  # Allow unfree packages globally
+  nixpkgs.config.allowUnfree = true;
+
+  xdg.enable = true;
+
+  # Packages installed globally for the user profile
+  home.packages = with pkgs; [
     # --- Shell & Terminal ---
     fish
     starship
@@ -30,49 +41,7 @@ let
     vim
     neovim
     helix
-    vscodium
-    obsidian
-
-    # --- Terminal ---
-    kitty
-
-    # --- Launcher ---
-    rofi
-
-    # --- Music ---
-    spotify
   ];
-
-  # Packages exclusively for the personal profile (@all) – e.g. gaming, GUI apps
-  personalPackages = with pkgs; [
-    mangohud
-  ];
-
-  # Select packages based on the active profile
-  selectedPackages =
-    if profile == "work" then
-      commonPackages
-    else
-      commonPackages ++ personalPackages;
-in
-{
-  home.username = username;
-  home.homeDirectory = homeDirectory;
-
-  # Do not change this value unless you understand the Home Manager release notes.
-  home.stateVersion = "24.05";
-
-  # Allow unfree packages globally
-  nixpkgs.config.allowUnfree = true;
-
-  # MUST HAVE FOR NON-NIXOS LINUX DISTROS:
-  targets.genericLinux.enable = true;
-
-  # Automatically sync desktop applications to ~/.local/share/applications
-  xdg.enable = true;
-
-  # Packages installed globally for the user profile
-  home.packages = selectedPackages;
 
   # Enable and configure Zoxide (Smart cd)
   programs.zoxide = {
@@ -100,51 +69,6 @@ in
     interactiveShellInit = ''
       set fish_greeting  # Disable default greeting banner
       fnm env --use-on-cd --shell fish | source  # Set up 'fnm'
-    '';
-  };
-
-  # Clean, dedicated commands instead of parsing flags in hms:
-  programs.fish.functions.hms-all = {
-    body = ''
-      set -l flake /home/mateusz/Personal_Projects/_nix
-      if test (uname) = Darwin
-          set flake /Users/mateusz/Personal_Projects/_nix
-      end
-
-      set -l os_base linux
-      switch (uname -m)
-          case arm64 aarch64
-              set os_base mac-arm
-          case x86_64
-              if test (uname) = Darwin
-                  set os_base mac-intel
-              end
-      end
-
-      echo "--> Switching to PERSONAL profile (all)..."
-      home-manager switch --flake "$flake#$os_base@all" $argv
-    '';
-  };
-
-  programs.fish.functions.hms-work = {
-    body = ''
-      set -l flake /home/mateusz/Personal_Projects/_nix
-      if test (uname) = Darwin
-          set flake /Users/mateusz/Personal_Projects/_nix
-      end
-
-      set -l os_base linux
-      switch (uname -m)
-          case arm64 aarch64
-              set os_base mac-arm
-          case x86_64
-              if test (uname) = Darwin
-                  set os_base mac-intel
-              end
-      end
-
-      echo "--> Switching to WORK profile..."
-      home-manager switch --flake "$flake#$os_base@work" $argv
     '';
   };
 
@@ -207,21 +131,4 @@ in
 
   # Enable Home Manager management
   programs.home-manager.enable = true;
-
-  # Desktop entries sync (only if the profile includes personal/GUI packages)
-  home.file = if profile == "all" then builtins.listToAttrs (
-    builtins.concatLists (
-      map (pkg:
-        let
-          appsDir = "${pkg}/share/applications";
-        in
-        if builtins.pathExists appsDir then
-          map (file: {
-            name = ".local/share/applications/${file}";
-            value = { source = "${appsDir}/${file}"; };
-          }) (builtins.attrNames (builtins.readDir appsDir))
-        else
-          [ ]
-      ) personalPackages
-    )) else { };
 }

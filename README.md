@@ -2,14 +2,25 @@
 
 A reproducible, cross-platform user environment configuration managed via **Nix Flakes** and **Home Manager**. 
 
-Works across Linux distributions (Linux Mint, Ubuntu, Arch, Fedora) and macOS (Intel & Apple Silicon) without polluting system-wide packages. Supports **Work** and **Personal** (`all`) profiles out of the box.
+Works across Linux distributions (Linux Mint, Ubuntu, Arch, Fedora) and macOS (Apple Silicon) without polluting system-wide packages.
 
 ---
 
-## Profile Overview
+## Configuration Overview
 
-- **`@all` (Personal & Work):** Installs common CLI tools + GUI applications (Obsidian, Spotify, Kitty, Rofi, MangoHud).
-- **`@work` (Work Only):** Lightweight setup containing strictly shell tools, utilities, and lightweight editors (`vscodium`, `neovim`, `helix`).
+Each configuration is a set of modules listed in `flake.nix`:
+
+| Configuration | Modules | Contents |
+|---|---|---|
+| `linux-personal` | `home.nix`, `gui.nix`, `linux.nix`, `gaming.nix` | CLI tools + GUI apps + rofi + MangoHud |
+| `linux-work` | `home.nix`, `gui.nix`, `linux.nix` | CLI tools + GUI apps + rofi |
+| `mac-work` | `home.nix`, `gui.nix`, `mac.nix` | CLI tools + GUI apps |
+
+- **`home.nix`:** CLI tools, Fish, Starship and Zoxide, shared by every configuration.
+- **`gui.nix`:** VSCodium, Obsidian, Kitty and Spotify.
+- **`linux.nix`:** Linux-only settings, rofi and desktop entries.
+- **`mac.nix`:** macOS-only settings, including copying apps to `~/Applications/Home Manager Apps` so Spotlight can find them.
+- **`gaming.nix`:** MangoHud.
 
 ---
 
@@ -40,68 +51,43 @@ mkdir -p ~/.config/nix/ && echo "experimental-features = nix-command flakes" >> 
 
 ## Initial Installation
 
-Apply the initial configuration for your platform and chosen profile (`all` or `work`):
+Apply the initial configuration for your platform and chosen configuration. Run the command from this repository directory.
 
 ### Linux (x86_64)
 
 ```bash
-# Personal / Full Profile
-nix run github:nix-community/home-manager -- switch --flake .#linux@all
+# Personal
+nix run github:nix-community/home-manager -- switch --flake .#linux-personal
 
-# Work Profile
-nix run github:nix-community/home-manager -- switch --flake .#linux@work
+# Work
+nix run github:nix-community/home-manager -- switch --flake .#linux-work
 ```
 
 ### macOS (Apple Silicon - M1/M2/M3/M4)
 
 ```bash
-# Personal / Full Profile
-nix run github:nix-community/home-manager -- switch --flake .#mac-arm@all
-
-# Work Profile
-nix run github:nix-community/home-manager -- switch --flake .#mac-arm@work
+nix run github:nix-community/home-manager -- switch --flake .#mac-work
 ```
 
-### macOS (Intel)
-
-```bash
-# Personal / Full Profile
-nix run github:nix-community/home-manager -- switch --flake .#mac-intel@all
-
-# Work Profile
-nix run github:nix-community/home-manager -- switch --flake .#mac-intel@work
-```
+On the first run macOS asks for the **App Management** permission for your terminal. Grant it, otherwise the switch is aborted. Run the first switch from a terminal on the desktop: over SSH it requires Full Disk Access instead.
 
 ---
 
 ## Daily Usage
 
-After applying the configuration, Fish functions `hms-all` and `hms-work` are available in your shell to simplify switching and updating profiles across operating systems automatically.
+### Switching Configurations / Applying Config Changes
 
-### Switching Profiles / Applying Config Changes
-
-```bash
-# Switch to Personal Profile (includes GUI apps)
-hms-all
-
-# Switch to Work Profile (CLI/Minimal)
-hms-work
-
-# Pass extra home-manager arguments (e.g. show backtrace on error)
-hms-all --show-trace
-```
-
-### Manual Home Manager Switch (Alternative)
-
-If you are using another shell (e.g. Bash/Zsh) or running manually:
+Run the command for the configuration you want from this repository directory:
 
 ```bash
-# Example for Linux
-home-manager switch --flake .#linux@all
-home-manager switch --flake .#linux@work
+# Linux: Personal
+home-manager switch --flake .#linux-personal
 
-# Example for macOS Apple Silicon
-home-manager switch --flake .#mac-arm@all
+# Linux: Work
+home-manager switch --flake .#linux-work
+
+# macOS
+home-manager switch --flake .#mac-work
 ```
 
 ### Updating Package Versions
@@ -110,8 +96,13 @@ To update all packages to the latest available versions on `nixos-unstable`:
 
 ```bash
 nix flake update
-hms-all # or hms-work
 ```
+
+Then run the `home-manager switch` command for your configuration again.
+
+### GUI Apps on macOS
+
+GUI apps are copied to `~/Applications/Home Manager Apps` and can be opened from Spotlight or Launchpad, or dragged to the Dock. They are updated only by running `home-manager switch` again.
 
 ---
 

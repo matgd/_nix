@@ -11,8 +11,8 @@
 
   outputs = { nixpkgs, home-manager, ... }:
     let
-      # Function to generate Home Manager configurations per system and profile
-      mkHomeConfig = { system, username, homeDirectory, profile }:
+      # Function to generate a Home Manager configuration
+      mkHomeConfig = { system, homeDirectory, modules }:
         let
           pkgs = import nixpkgs {
             inherit system;
@@ -21,21 +21,32 @@
         in
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
-          extraSpecialArgs = { inherit username homeDirectory profile; };
-          modules = [ ./home.nix ];
+          extraSpecialArgs = {
+            username = "mateusz";
+            inherit homeDirectory;
+          };
+          modules = [ ./home.nix ] ++ modules;
         };
-
-      # Generates both @all and @work profiles for a given platform
-      mkProfiles = { baseName, system, homeDirectory }:
-      {
-        "${baseName}@all"  = mkHomeConfig { inherit system homeDirectory; username = "mateusz"; profile = "all"; };
-        "${baseName}@work" = mkHomeConfig { inherit system homeDirectory; username = "mateusz"; profile = "work"; };
-      };
     in
     {
-      homeConfigurations =
-        (mkProfiles { baseName = "linux"; system = "x86_64-linux"; homeDirectory = "/home/mateusz"; }) //
-        (mkProfiles { baseName = "mac-arm"; system = "aarch64-darwin"; homeDirectory = "/Users/mateusz"; }) //
-        (mkProfiles { baseName = "mac-intel"; system = "x86_64-darwin"; homeDirectory = "/Users/mateusz"; });
+      homeConfigurations = {
+        linux-personal = mkHomeConfig {
+          system = "x86_64-linux";
+          homeDirectory = "/home/mateusz";
+          modules = [ ./gui.nix ./linux.nix ./gaming.nix ];
+        };
+
+        linux-work = mkHomeConfig {
+          system = "x86_64-linux";
+          homeDirectory = "/home/mateusz";
+          modules = [ ./gui.nix ./linux.nix ];
+        };
+
+        mac-work = mkHomeConfig {
+          system = "aarch64-darwin";
+          homeDirectory = "/Users/mateusz";
+          modules = [ ./gui.nix ./mac.nix ];
+        };
+      };
     };
 }
