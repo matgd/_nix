@@ -35,8 +35,10 @@
     lazygit
     opencode
     ripgrep
+    stow
     tldr
     tree
+    yazi
     zoxide
 
     # --- Editors ---
