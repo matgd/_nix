@@ -53,17 +53,18 @@
   programs.fish = {
     enable = true;
 
+    # Aliases and Abbrevations are in dotfiles repo
     shellAliases = {
-      cat = "bat --style=plain";
-      v = "nvim";
-      nvm = "echo 'use fnm instead'";
+      # cat = "bat --style=plain";
+      # v = "nvim";
+      # nvm = "echo 'use fnm instead'";
     };
 
     shellAbbrs = {
-      gc = "git commit";
-      gf = "git fetch";
-      gs = "git status";
-      lg = "lazygit";
+      # gc = "git commit";
+      # gf = "git fetch";
+      # gs = "git status";
+      # lg = "lazygit";
     };
 
     interactiveShellInit = ''
