@@ -31,10 +31,12 @@
     fzf
     git
     htop
+    jq
     lazygit
     opencode
     ripgrep
     tldr
+    tree
     zoxide
 
     # --- Editors ---
